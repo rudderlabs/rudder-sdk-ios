@@ -22,6 +22,17 @@ jobs:
         with:
           egress-policy: audit
 
+      - name: Validate beta version
+        env:
+          BETA_VERSION: ${{ github.event.inputs.beta_version }}
+        run: |
+          case "$BETA_VERSION" in
+            ''|*[!0-9]*)
+              echo "beta_version must be a whole number, for example: 1"
+              exit 1
+              ;;
+          esac
+
       - name: Generate GitHub App Token
         id: generate-token
         uses: actions/create-github-app-token@67018539274d69449ef7c02e8e71183d1719ab42 # v2.1.4
@@ -49,6 +60,7 @@ jobs:
         id: create-release
         env:
           HUSKY: 0
+          BETA_VERSION: ${{ github.event.inputs.beta_version }}
         run: |
           source_branch_name=${GITHUB_REF##*/}
           release_type=beta-release
@@ -58,7 +70,7 @@ jobs:
           current_version=$(jq -r .version package.json)
 
           npx standard-version --skip.commit --skip.tag --skip.changelog
-          new_version="$(jq -r .version package.json).beta.${{ github.event.inputs.beta_version }}"
+          new_version="$(jq -r .version package.json).beta.${BETA_VERSION}"
           git reset --hard
 
           branch_name="${release_type}/${new_version}"
@@ -69,20 +81,21 @@ jobs:
           echo "New version is $new_version"
           echo "New release branch name is $branch_name"
 
-          echo "source_branch_name=$source_branch_name" >> $GITHUB_OUTPUT
-          echo "branch_name=$branch_name" >> $GITHUB_OUTPUT
-          echo "new_version=$new_version" >> $GITHUB_OUTPUT
-          echo "CURRENT_VERSION_VALUE=$current_version" >> $GITHUB_ENV
-          echo "NEW_VERSION_VALUE=$new_version" >> $GITHUB_ENV
+          echo "source_branch_name=$source_branch_name" >> "$GITHUB_OUTPUT"
+          echo "branch_name=$branch_name" >> "$GITHUB_OUTPUT"
+          echo "new_version=$new_version" >> "$GITHUB_OUTPUT"
+          echo "CURRENT_VERSION_VALUE=$current_version" >> "$GITHUB_ENV"
+          echo "NEW_VERSION_VALUE=$new_version" >> "$GITHUB_ENV"
 
       - name: Create release branch via GitHub API
         env:
           GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+          BRANCH_NAME: ${{ steps.create-release.outputs.branch_name }}
         run: |
           BASE_SHA=$(git rev-parse origin/master)
-          gh api repos/${{ github.repository }}/git/refs \
+          gh api "repos/${{ github.repository }}/git/refs" \
             --method POST \
-            -f ref="refs/heads/${{ steps.create-release.outputs.branch_name }}" \
+            -f ref="refs/heads/${BRANCH_NAME}" \
             -f sha="$BASE_SHA"
 
       - name: Bump version
@@ -92,9 +105,9 @@ jobs:
         run: |
           echo "Current version: $CURRENT_VERSION_VALUE"
           echo "New version: $NEW_VERSION_VALUE"
-          npx replace $CURRENT_VERSION_VALUE $NEW_VERSION_VALUE Sources/Classes/Headers/RSVersion.h package.json
-          echo ${{ steps.create-release.outputs.new_version }}
-          echo "commit_summary=$SUMMARY" >> $GITHUB_OUTPUT
+          npx replace "$CURRENT_VERSION_VALUE" "$NEW_VERSION_VALUE" Sources/Classes/Headers/RSVersion.h package.json
+          echo "$NEW_VERSION_VALUE"
+          echo "commit_summary=$SUMMARY" >> "$GITHUB_OUTPUT"
 
       - name: Create verified commit via API
         uses: ryancyq/github-signed-commit@e9f3b28c80da7be66d24b8f501a5abe82a6b855f # v1.2.0
