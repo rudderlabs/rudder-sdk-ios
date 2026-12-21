@@ -47,7 +47,7 @@ The iOS SDK is available through [**CocoaPods**](https://cocoapods.org), [**Cart
 Existing CocoaPods users can keep using:
 
 ```xcode
-pod 'Rudder'
+pod 'Rudder', '~> 1.33'
 ```
 
 ### Carthage
