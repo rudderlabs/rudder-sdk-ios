@@ -42,10 +42,12 @@ The iOS SDK is available through [**CocoaPods**](https://cocoapods.org), [**Cart
 
 ### CocoaPods
 
-To install the SDK, simply add the following line to your Podfile:
+> **Note:** CocoaPods trunk is read-only, so the SDK is no longer published to CocoaPods. The versions already published there keep working. New features, fixes and maintenance releases ship only through [Swift Package Manager](#swift-package-manager-spm). Use SPM, or move to it, to get the latest updates.
+
+Existing CocoaPods users can keep using:
 
 ```xcode
-pod 'Rudder', '1.33.0'
+pod 'Rudder', '~> 1.33'
 ```
 
 ### Carthage
@@ -64,7 +66,7 @@ github "rudderlabs/rudder-sdk-ios" "v1.33.0"
 
 ### Swift Package Manager (SPM)
 
-You can also add the RudderStack iOS SDK via Swift Package Mangaer, via one of the following two ways:
+You can also add the RudderStack iOS SDK via Swift Package Manager, via one of the following two ways:
 
 * [Xcode](#xcode)
 * [Swift](#swift)
@@ -75,7 +77,7 @@ You can also add the RudderStack iOS SDK via Swift Package Mangaer, via one of t
 
 ![Adding a package](https://user-images.githubusercontent.com/59817155/140903027-286a1d64-f5d5-4041-9827-47b6cef76a46.png)
 
-* Enter the package repository (`git@github.com:rudderlabs/rudder-sdk-ios.git`) in the search bar.
+* Enter the package repository (`https://github.com/rudderlabs/rudder-sdk-ios`) in the search bar.
 
 * In **Dependency Rule**, select **Up to Next Major Version** and enter `1.33.0` as the value, as shown:
 
@@ -105,7 +107,7 @@ let package = Package(
     ],
     dependencies: [
         // Dependencies declare other packages that this package depends on.
-        .package(url: "git@github.com:rudderlabs/rudder-sdk-ios.git", from: "1.33.0")
+        .package(url: "https://github.com/rudderlabs/rudder-sdk-ios", from: "1.33.0")
     ],
     targets: [
         // Targets are the basic building blocks of a package. A target can define a module or a test suite.

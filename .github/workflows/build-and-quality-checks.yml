@@ -61,9 +61,6 @@ jobs:
         run: |
           xcodebuild build -scheme Rudder_tvOS -workspace Rudder.xcworkspace -destination 'platform=tvOS Simulator,name=Apple TV' | xcpretty
       
-      - name: Execute pod lint
-        run: pod lib lint --no-clean --allow-warnings
-
       - name: Select latest Xcode
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
 
