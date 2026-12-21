@@ -39,7 +39,7 @@ jobs:
         with:
           app-id: ${{ vars.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_PRIVATE_KEY }}
-          repositories: rudder-sdk-ios,Specs
+          repositories: rudder-sdk-ios
           permission-contents: write # to create commits, tags, and push branches
           permission-pull-requests: write # to create and update PRs
 
@@ -120,32 +120,3 @@ jobs:
             Sources/Classes/Headers/RSVersion.h
             package.json
           tag: 'v${{ env.NEW_VERSION_VALUE }}'
-
-      - name: 'Checkout'
-        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
-        with:
-          persist-credentials: false
-          ref: '${{ steps.create-release.outputs.branch_name }}'
-
-      - name: 'Install Cocoapods'
-        run: gem install cocoapods
-
-      - name: 'Convert podspec to podspec.json'
-        run: |
-          pod ipc spec Rudder.podspec > Rudder.podspec.json
-
-      - name: 'Add Private Spec Repo to CocoaPods installation'
-        env:
-          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
-        run: |
-          pod repo add rudderlabs https://x-access-token:${GH_TOKEN}@github.com/rudderlabs/Specs.git
-
-      - name: 'Add Podspec to local private Spec repo'
-        run: |
-          pod repo push rudderlabs Rudder.podspec.json --allow-warnings --local-only
-
-      - name: 'Create private Specs PR'
-        env:
-          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
-        run: |
-          bash Scripts/create-private-specs-pr.sh
